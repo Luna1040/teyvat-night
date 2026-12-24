@@ -3,7 +3,7 @@ const api=globalThis.SillyTavern;
 const ctx=api?.getContext?.();
 const hook=(ctx?.eventTypes??ctx?.event_types)?.WORLDINFO_ENTRIES_LOADED;
 const marker='local-zh-v3';
-const book='提瓦特夜话·按需资料 3.1';
+const book='提瓦特夜话·按需资料 3.2';
 let worker,serial=0,told=false,failed=false;
 const pending=new Map();
 function inform(ok,s){
@@ -28,7 +28,7 @@ function fail(){
 }
 function query(messages){
     if(!worker){
-        worker=new Worker(new URL('./worker.js?v=3.1.0',import.meta.url),{type:'module',name:'TeyvatNight'});
+        worker=new Worker(new URL('./worker.js?v=3.2.0',import.meta.url),{type:'module',name:'TeyvatNight'});
         worker.onerror=fail;
         worker.onmessageerror=fail;
         worker.onmessage=({data})=>{
@@ -79,7 +79,7 @@ async function onLore(payload){
                 group:'',scanDepth:1,matchWholeWords:false,displayIndex:row.uid,
             });
         }
-        inform(true,'随行世界书已就绪。本次匹配 '+rows.length+' 条。');
+        inform(true,'随行世界书已就绪（3.2.0）。本次匹配 '+rows.length+' 条。');
     }catch{fail();}
 }
 if(ctx?.eventSource && hook){
