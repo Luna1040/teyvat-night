@@ -1,0 +1,10 @@
+{
+  "display_name": "提瓦特夜话 · 随行世界书",
+  "author": "提瓦特夜话",
+  "loading_order": 99,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "version": "3.0.1",
+  "homePage": "https://github.com/Luna1040/teyvat-night"
+}
