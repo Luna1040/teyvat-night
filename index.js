@@ -3,7 +3,7 @@ const api=globalThis.SillyTavern;
 const ctx=api?.getContext?.();
 const hook=(ctx?.eventTypes??ctx?.event_types)?.WORLDINFO_ENTRIES_LOADED;
 const marker='local-zh-v3';
-const book='提瓦特夜话·按需资料 3.0';
+const book='提瓦特夜话·按需资料 3.1';
 let worker,serial=0,told=false,failed=false;
 const pending=new Map();
 function inform(ok,s){
@@ -28,7 +28,7 @@ function fail(){
 }
 function query(messages){
     if(!worker){
-        worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module',name:'TeyvatNight'});
+        worker=new Worker(new URL('./worker.js?v=3.1.0',import.meta.url),{type:'module',name:'TeyvatNight'});
         worker.onerror=fail;
         worker.onmessageerror=fail;
         worker.onmessage=({data})=>{
