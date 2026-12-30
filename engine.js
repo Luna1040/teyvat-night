@@ -1,5 +1,5 @@
-import {replay} from './scene.js?v=3.3.0';
-import {buildEncounters} from './encounters.js?v=3.3.0';
+import {replay} from './scene.js?v=3.4.0';
+import {buildEncounters} from './encounters.js?v=3.4.0';
 // This module runs in a dedicated worker. No access to the host UI or chat history.
 // Resolve names once on a private search copy. Profiles, changes of speaker,
 // dialogue, opinions and relationships all receive the same spelling.

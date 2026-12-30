@@ -2,22 +2,32 @@
 const api=globalThis.SillyTavern;
 const ctx=api?.getContext?.();
 const hook=(ctx?.eventTypes??ctx?.event_types)?.WORLDINFO_ENTRIES_LOADED;
-const version='3.3.0';
-let worker,serial=0,told=false,failed=false,packed=null;
+const version='3.4.0';
+const label='提瓦特夜话';
+const book=label+'·按需资料 '+version;
+// Only associate each host request with the original card and chat.
+// The two listeners can run in either order or in parallel.
+const scope=Symbol.for('sillytavern.night.lore-owners.v1');
+const owners=globalThis[scope]??=new WeakMap();
+let worker,serial=0,told=false,failed=false;
 const pending=new Map();
 function inform(ok,s){
     if(ok? told : failed)return;
     if(ok)told=true;else failed=true;
-    console[ok?'info':'warn']('[提瓦特夜话] '+s);
-    globalThis.toastr?.[ok?'info':'warning']?.(s,'提瓦特夜话');
+    console[ok?'info':'warn']('['+label+'] '+s);
+    globalThis.toastr?.[ok?'info':'warning']?.(s,label);
 }
+function matches(ext){
+    return ext?.teyvat_night==='local-zh-v3' && !ext.hogwarts_night;
+}
+
 function active(c){
     if(!c || (c.groupId!=null && c.groupId!=='' && c.groupId!==false) || c.characterId==null)return false;
-    const card=c.characters?.[c.characterId]?.data;
-    const marker=card?.extensions?.teyvat_night;
-    if(marker==='local-zh-v3')return 'teyvat';
-    if(marker==='portable-zh-v1')return 'portable';
-    return false;
+    return matches(c.characters?.[c.characterId]?.data?.extensions);
+}
+function sameChat(c,owner){
+    return owner.id===c.characterId && owner.chat===c.chatId && owner.group===c.groupId &&
+        owner.avatar===c.characters?.[c.characterId]?.avatar && owner.thread===c.chat;
 }
 function stop(){
     worker?.terminate();worker=undefined;
@@ -29,9 +39,8 @@ function fail(){
     inform(false,'未能读取随行世界书。请在扩展管理中确认「提瓦特夜话」安装完整，更新后刷新页面。');
 }
 function query(messages,meta){
-    const load=!worker;
     if(!worker){
-        worker=new Worker(new URL('./worker.js?v=3.3.0',import.meta.url),{type:'module',name:'TeyvatNight'});
+        worker=new Worker(new URL('./worker.js?v=3.4.0',import.meta.url),{type:'module',name:'TeyvatNight'});
         const current=worker;
         worker.onerror=()=>{if(current===worker)fail();};
         worker.onmessageerror=worker.onerror;
@@ -49,7 +58,7 @@ function query(messages,meta){
     return new Promise(resolve=>{
         const timer=setTimeout(fail,10000);
         pending.set(id,{resolve,timer});
-        worker.postMessage({id,messages,meta,portable:load?packed:undefined});
+        worker.postMessage({id,messages,meta});
     });
 }
 function lastMessages(c){
@@ -68,21 +77,29 @@ function lastMessages(c){
 async function onLore(payload){
     if(!Array.isArray(payload?.characterLore))return;
     const c=api.getContext();
-    const mode=active(c);
-    if(!mode){if(worker)stop();packed=null;told=failed=false;return;}
-    const asset=mode==='portable'?c.characters[c.characterId].data.extensions.night_atlas:null;
-    if(asset!==packed){stop();packed=asset;told=failed=false;}
-    const label=mode==='portable'?'随行图志':'提瓦特夜话';
-    const book=label+'·按需资料 '+version;
-    if(mode==='portable'&&(!asset||typeof asset!=='string')){fail();return;}
-    if(failed)return;
-    if(payload.characterLore.some(x=>x.world===book))return;
-    const id=c.characterId,chatId=c.chatId;
+    const selected=active(c);
+    let owner=owners.get(payload);
+    if(!owner){
+        // Hold only the array identity here, never traverse a different card's messages.
+        const ext=c.characters?.[c.characterId]?.data?.extensions;
+        const thread=selected||ext?.teyvat_night||ext?.hogwarts_night?c.chat:null;
+        owner={id:c.characterId,chat:c.chatId,group:c.groupId,avatar:c.characters?.[c.characterId]?.avatar,thread};
+        owners.set(payload,owner);
+    }
+    // Wrong card, unrelated character or group: no message scan and no data fetch.
+    if(!selected){
+        if(worker)stop();
+        told=failed=false;
+        return;
+    }
+    if(!sameChat(c,owner)||failed)return;
+    const duplicate=()=>payload.characterLore.some(entry=>entry.world===book);
+    if(duplicate())return;
     const {messages,meta}=lastMessages(c);
     try{
         const rows=await query(messages,meta);
         const now=api.getContext();
-        if(!rows || active(now)!==mode || asset!==packed || now.characterId!==id || now.chatId!==chatId)return;
+        if(!rows || !active(now) || !sameChat(now,owner) || duplicate())return;
         const current=lastMessages(now);
         if(current.meta.mask!==meta.mask||current.meta.persona!==meta.persona||current.messages.length!==messages.length || current.messages.some((x,i)=>x!==messages[i]))return;
         for(const row of rows){
@@ -101,5 +118,5 @@ async function onLore(payload){
 if(ctx?.eventSource && hook){
     ctx.eventSource.on(hook,onLore);
 }else{
-    inform(false,'当前酒馆缺少世界书加载事件，可以使用免插件小卡。');
+    inform(false,'当前酒馆缺少世界书加载事件，请更新酒馆。');
 }
