@@ -2,7 +2,7 @@
 
 SillyTavern 简体中文群像扩展。浏览器按当前角色卡、人物和场景选择资料，酒馆只接收本轮匹配的条目。
 
-**[下载提瓦特轻量全员卡](https://raw.githubusercontent.com/Luna1040/teyvat-night/main/teyvat-night-card.json)** · [安装方法](#安装) · [霍格沃茨夜话独立扩展](https://github.com/Luna1040/hogwarts-night)
+**[下载轻量全员卡 PNG](https://raw.githubusercontent.com/Luna1040/teyvat-night/cards/teyvat.png)** · [PNG 压缩包](https://github.com/Luna1040/teyvat-night/archive/refs/heads/cards.zip) · [同卡 JSON](https://raw.githubusercontent.com/Luna1040/teyvat-night/main/teyvat-night-card.json) · [安装方法](#安装) · [霍格沃茨夜话独立扩展](https://github.com/Luna1040/hogwarts-night)
 
 ## 3.4 更新
 
@@ -45,7 +45,7 @@ SillyTavern 简体中文群像扩展。浏览器按当前角色卡、人物和�
    https://github.com/Luna1040/teyvat-night
    ```
 
-2. 已导入「提瓦特夜话·轻量全员」PNG 的用户直接打开这张卡。首次使用请[下载配套角色卡 JSON](https://raw.githubusercontent.com/Luna1040/teyvat-night/main/teyvat-night-card.json)，保存后在**角色管理**里导入。两种卡选一份即可。
+2. 首次使用请下载[PNG 原图](https://raw.githubusercontent.com/Luna1040/teyvat-night/cards/teyvat.png)或[同卡 JSON](https://raw.githubusercontent.com/Luna1040/teyvat-night/main/teyvat-night-card.json)，在**角色管理**里任选一份导入。若浏览器只显示图片，可[下载 ZIP](https://github.com/Luna1040/teyvat-night/archive/refs/heads/cards.zip)，解压后导入 `teyvat.png`。已有轻量全员卡可直接沿用。
 3. 停用旧版随行世界书和中文点播书，避免重复加载。新版没有内嵌世界书导入弹窗，无需手动导入 `catalog.json`。
 4. 在这张卡的普通聊天里试着说「琴团长，外面下雨了。」首次成功匹配时会提示「随行世界书已就绪」。在本轮提示词中搜索「琴｜下雨的时候」即可检查调用结果。
 
